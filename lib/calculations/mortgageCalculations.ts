@@ -310,6 +310,23 @@ export function calculateNewTermAndTotalPaid(
 }
 
 /**
+ * Calculates the total interest paid over the full original term (without extra payments)
+ * Handles both annuity and linear mortgage types correctly.
+ *
+ * @param mortgage - The mortgage
+ * @param monthlyPayment - The base monthly payment (from calculateMonthlyPayment)
+ * @returns Total interest paid without any extra payments
+ */
+export function calculateTotalInterestWithoutExtras(mortgage: Mortgage, monthlyPayment: number): number {
+  if (mortgage.type === 'linear') {
+    const monthlyRate = mortgage.interestRate / 100 / 12
+    const numberOfPayments = mortgage.term * 12
+    return (mortgage.amount * monthlyRate * (numberOfPayments + 1)) / 2
+  }
+  return monthlyPayment * mortgage.term * 12 - mortgage.amount
+}
+
+/**
  * Validates if mortgage parameters are valid for calculations
  * @param mortgage - The mortgage to validate
  * @returns true if valid, false otherwise

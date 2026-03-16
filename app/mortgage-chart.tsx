@@ -46,7 +46,7 @@ export function MortgageChart({ mortgages = [] }: MortgageChartProps) {
     mortgages.forEach(mortgage => {
       const monthlyRate = mortgage.interestRate / 100 / 12
       const numberOfPayments = mortgage.term * 12
-      const monthlyPayment = calculateMonthlyPayment(mortgage.amount, mortgage.interestRate, mortgage.term)
+      const monthlyPayment = calculateMonthlyPayment(mortgage.amount, mortgage.interestRate, mortgage.term, mortgage.type)
 
       // Use shared utility to calculate single payments map
       const startDate = new Date(mortgage.startDate.getFullYear(), mortgage.startDate.getMonth(), 1)
@@ -63,7 +63,9 @@ export function MortgageChart({ mortgages = [] }: MortgageChartProps) {
           // Calculate balance after one year of payments
           for (let i = 0; i < 12 && balance > 0; i++) {
             const interestPayment = balance * monthlyRate
-            const regularPrincipal = monthlyPayment - interestPayment
+            const regularPrincipal = mortgage.type === 'linear'
+              ? mortgage.amount / numberOfPayments
+              : monthlyPayment - interestPayment
             const extraPrincipal = mortgage.extraPayment
             const singlePaymentAmount = singlePaymentsByMonth.get(monthIndex) || 0
 
