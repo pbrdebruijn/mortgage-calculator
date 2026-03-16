@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/i18n/language-context"
 
 // Import shared types and utilities
 import type { Mortgage } from "@/lib/types/mortgage"
-import { calculateMonthlyPayment, calculateNewTermAndTotalPaid } from "@/lib/calculations/mortgageCalculations"
+import { calculateMonthlyPayment, calculateNewTermAndTotalPaid, calculateTotalInterestWithoutExtras } from "@/lib/calculations/mortgageCalculations"
 import { formatCurrency } from "@/lib/formatting/formatters"
 
 interface MortgageComparisonProps {
@@ -18,8 +18,8 @@ export function MortgageComparison({ mortgages }: MortgageComparisonProps) {
 
   // Calculate details for each mortgage using shared utilities
   const mortgageDetails = mortgages.map((mortgage) => {
-    const monthlyPayment = calculateMonthlyPayment(mortgage.amount, mortgage.interestRate, mortgage.term)
-    const totalInterest = monthlyPayment * mortgage.term * 12 - mortgage.amount
+    const monthlyPayment = calculateMonthlyPayment(mortgage.amount, mortgage.interestRate, mortgage.term, mortgage.type)
+    const totalInterest = calculateTotalInterestWithoutExtras(mortgage, monthlyPayment)
     const newMonthlyPayment = monthlyPayment + mortgage.extraPayment
 
     // Use shared calculation utility
@@ -34,7 +34,7 @@ export function MortgageComparison({ mortgages }: MortgageComparisonProps) {
       newMonthlyPayment,
       newTerm,
       interestSaved,
-      regularTotalPayments: monthlyPayment * mortgage.term * 12,
+      regularTotalPayments: mortgage.amount + totalInterest,
       extraTotalPayments: totalPaidWithExtras,
     }
   })

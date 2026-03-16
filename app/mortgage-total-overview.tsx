@@ -7,7 +7,7 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js"
 
 // Import shared types and utilities
 import type { Mortgage } from "@/lib/types/mortgage"
-import { calculateMonthlyPayment, calculateNewTermAndTotalPaid } from "@/lib/calculations/mortgageCalculations"
+import { calculateMonthlyPayment, calculateNewTermAndTotalPaid, calculateTotalInterestWithoutExtras } from "@/lib/calculations/mortgageCalculations"
 import { formatCurrency } from "@/lib/formatting/formatters"
 
 // Register Chart.js components
@@ -23,8 +23,8 @@ export function MortgageTotalOverview({ mortgages }: MortgageTotalOverviewProps)
 
   // Calculate mortgage details for each mortgage using shared utilities
   const mortgageDetails = mortgages.map((mortgage) => {
-    const monthlyPayment = calculateMonthlyPayment(mortgage.amount, mortgage.interestRate, mortgage.term)
-    const totalInterest = monthlyPayment * mortgage.term * 12 - mortgage.amount
+    const monthlyPayment = calculateMonthlyPayment(mortgage.amount, mortgage.interestRate, mortgage.term, mortgage.type)
+    const totalInterest = calculateTotalInterestWithoutExtras(mortgage, monthlyPayment)
     const newMonthlyPayment = monthlyPayment + mortgage.extraPayment
 
     // Use shared calculation utility
